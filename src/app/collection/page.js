@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Search, Plus, Check, Library, Trash2 } from 'lucide-react';
+import { Search, Plus, Check, Library, Trash2, Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 export default function Collection() {
@@ -15,7 +15,7 @@ export default function Collection() {
   }, []);
 
   const fetchPerfumes = async () => {
-    const { data, error } = await supabase.from('perfumes').select('*');
+    const { data, error } = await supabase.from('perfumes').select('*').order('brand', { ascending: true });
     if (!error) setPerfumes(data);
   };
 
@@ -29,7 +29,8 @@ export default function Collection() {
           name,
           brand,
           description,
-          season
+          season,
+          notes
         )
       `);
     if (!error && data) {
@@ -58,10 +59,12 @@ export default function Collection() {
     }
   };
 
-  const filteredPerfumes = perfumes.filter(p => 
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    p.brand.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredPerfumes = perfumes.filter(p => {
+    const query = searchQuery.toLowerCase();
+    return p.name.toLowerCase().includes(query) || 
+           p.brand.toLowerCase().includes(query) ||
+           (p.notes && p.notes.toLowerCase().includes(query));
+  });
 
   return (
     <div>
@@ -70,10 +73,10 @@ export default function Collection() {
         <p className="subtitle">持っている香水の管理と新しい香水の追加</p>
       </header>
 
-      {/* マイ香水リスト */}
+      {/* あなたのコレクションセクション */}
       <section className="glass-panel" style={{ marginBottom: '2.5rem' }}>
         <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Library size={28} color="#38bdf8" /> あなたのコレクション
+          <Library size={28} color="#38bdf8" /> あなたのコレクション ({myPerfumes.length})
         </h2>
         
         {myPerfumes.length > 0 ? (
@@ -83,24 +86,24 @@ export default function Collection() {
                 <div style={{ fontSize: '0.8rem', color: '#38bdf8', marginBottom: '0.2rem', fontWeight: '600' }}>{mp.perfumes?.brand}</div>
                 <div style={{ fontSize: '1.2rem', fontWeight: '800', marginBottom: '0.5rem' }}>{mp.perfumes?.name}</div>
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1rem' }}>{mp.perfumes?.description}</p>
+                {mp.perfumes?.notes && (
+                  <div style={{ fontSize: '0.75rem', color: '#38bdf8', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <Info size={14} /> {mp.perfumes?.notes}
+                  </div>
+                )}
                 <button 
                   onClick={() => removeFromMyPerfumes(mp.id)}
                   style={{ 
-                    position: 'absolute', top: '1rem', right: '1rem', 
+                    position: 'absolute', top: '1.2rem', right: '1.2rem', 
                     background: 'none', border: 'none', color: '#ef4444', 
-                    cursor: 'pointer', opacity: '0.6' 
+                    cursor: 'pointer', opacity: '0.6', transition: 'opacity 0.2s'
                   }}
+                  onMouseOver={(e) => e.currentTarget.style.opacity = '1'}
+                  onMouseOut={(e) => e.currentTarget.style.opacity = '0.6'}
                   title="リストから削除"
                 >
                   <Trash2 size={18} />
                 </button>
-                <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                  {mp.perfumes?.season.map(s => (
-                    <span key={s} style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', color: '#64748b' }}>
-                      #{s}
-                    </span>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
@@ -114,32 +117,33 @@ export default function Collection() {
       {/* 香水検索セクション */}
       <section className="glass-panel">
         <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Search size={24} color="#a855f7" /> 新しい香水を探す
+          <Search size={24} color="#a855f7" /> 香水を探して追加
         </h2>
         
-        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
           <input 
             type="text" 
-            placeholder="ブランド名や香水名で検索..." 
+            placeholder="ブランド名、香水名、香りの特徴で検索..." 
             className="input-field"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
-          {searchQuery && filteredPerfumes.map(perfume => {
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.2rem' }}>
+          {filteredPerfumes.length > 0 ? filteredPerfumes.map(perfume => {
             const isOwned = myPerfumes.some(mp => mp.perfumes?.id === perfume.id);
             return (
               <div key={perfume.id} style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.2rem' }}>{perfume.brand}</div>
-                  <div style={{ fontWeight: '600' }}>{perfume.name}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.2rem', textTransform: 'uppercase' }}>{perfume.brand}</div>
+                  <div style={{ fontWeight: '700', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{perfume.name}</div>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: '1.4', marginBottom: '1rem' }}>{perfume.description}</p>
                 </div>
                 <button 
                   onClick={() => !isOwned && addToMyPerfumes(perfume.id)}
                   style={{ 
-                    marginTop: '1rem', padding: '0.6rem', borderRadius: '8px', border: 'none',
+                    marginTop: '0.5rem', padding: '0.6rem', borderRadius: '8px', border: 'none',
                     background: isOwned ? 'rgba(34, 197, 94, 0.1)' : 'rgba(56, 189, 248, 0.1)',
                     color: isOwned ? '#4ade80' : '#38bdf8',
                     cursor: isOwned ? 'default' : 'pointer',
@@ -147,11 +151,15 @@ export default function Collection() {
                     fontWeight: '600', transition: 'all 0.2s'
                   }}
                 >
-                  {isOwned ? <><Check size={16}/> 登録済み</> : <><Plus size={16}/> コレクションに追加</>}
+                  {isOwned ? <><Check size={16}/> 登録済み</> : <><Plus size={16}/> 追加</>}
                 </button>
               </div>
             )
-          })}
+          }) : (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '3rem', color: '#64748b' }}>
+              条件に合う香水が見つかりませんでした。
+            </div>
+          )}
         </div>
       </section>
     </div>
