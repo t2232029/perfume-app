@@ -54,7 +54,9 @@ export default function Home() {
         perfumes (
           id,
           name,
+          name_jp,
           brand,
+          brand_jp,
           description,
           season,
           notes
@@ -78,10 +80,8 @@ export default function Home() {
         <p className="subtitle">今日の天気と気温から、まとう香りを選ぶ</p>
       </header>
 
-      {/* 今日の提案メインカード */}
       <section className="glass-panel" style={{ width: '100%', maxWidth: '650px', padding: '3rem' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-          {/* 天気情報エリア */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '2rem' }}>
             <div>
               <div style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '0.5rem' }}>Current Location</div>
@@ -96,18 +96,27 @@ export default function Home() {
             </div>
           </div>
           
-          {/* 香水提案エリア */}
           <div style={{ textAlign: 'center', padding: '1rem 0' }}>
             {suggestion ? (
               <div style={{ animation: 'fadeIn 0.8s ease-out' }}>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.15em', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
                   <Sparkles size={16} /> Selected for you
                 </div>
-                <h2 style={{ fontSize: '0.9rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '0.5rem' }}>{suggestion.brand}</h2>
-                <h3 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '1.2rem', color: '#fff' }}>{suggestion.name}</h3>
+                
+                <div style={{ marginBottom: '0.5rem' }}>
+                  <h2 style={{ fontSize: '1.4rem', color: '#fff', fontWeight: '700' }}>{suggestion.brand_jp || suggestion.brand}</h2>
+                  <div style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{suggestion.brand}</div>
+                </div>
+
+                <div style={{ marginBottom: '2rem' }}>
+                  <h3 style={{ fontSize: '2.2rem', fontWeight: '800', color: '#38bdf8', marginBottom: '0.2rem' }}>{suggestion.name_jp || suggestion.name}</h3>
+                  <div style={{ fontSize: '1rem', color: '#64748b', fontWeight: '300' }}>{suggestion.name}</div>
+                </div>
+
                 <p style={{ color: '#94a3b8', fontSize: '1.1rem', lineHeight: '1.8', maxWidth: '500px', margin: '0 auto 2rem' }}>
                   {suggestion.description}
                 </p>
+
                 {suggestion.notes && (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(56, 189, 248, 0.1)', padding: '0.8rem 1.2rem', borderRadius: '12px', fontSize: '0.85rem', color: '#38bdf8' }}>
                     <Info size={16} /> <span>{suggestion.notes}</span>

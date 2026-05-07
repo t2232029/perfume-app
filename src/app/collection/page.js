@@ -27,7 +27,9 @@ export default function Collection() {
         perfumes (
           id,
           name,
+          name_jp,
           brand,
+          brand_jp,
           description,
           season,
           notes
@@ -62,7 +64,9 @@ export default function Collection() {
   const filteredPerfumes = perfumes.filter(p => {
     const query = searchQuery.toLowerCase();
     return p.name.toLowerCase().includes(query) || 
+           (p.name_jp && p.name_jp.includes(query)) ||
            p.brand.toLowerCase().includes(query) ||
+           (p.brand_jp && p.brand_jp.includes(query)) ||
            (p.notes && p.notes.toLowerCase().includes(query));
   });
 
@@ -83,14 +87,24 @@ export default function Collection() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
             {myPerfumes.map(mp => (
               <div key={mp.id} style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '1.5rem', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', position: 'relative' }}>
-                <div style={{ fontSize: '0.8rem', color: '#38bdf8', marginBottom: '0.2rem', fontWeight: '600' }}>{mp.perfumes?.brand}</div>
-                <div style={{ fontSize: '1.2rem', fontWeight: '800', marginBottom: '0.5rem' }}>{mp.perfumes?.name}</div>
+                <div style={{ fontSize: '0.75rem', color: '#38bdf8', fontWeight: '700', marginBottom: '0.2rem' }}>
+                  {mp.perfumes?.brand_jp || mp.perfumes?.brand}
+                </div>
+                <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#fff', marginBottom: '0.2rem' }}>
+                  {mp.perfumes?.name_jp || mp.perfumes?.name}
+                </div>
+                <div style={{ fontSize: '0.7rem', color: '#64748b', textTransform: 'uppercase', marginBottom: '1rem' }}>
+                  {mp.perfumes?.name}
+                </div>
+                
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1rem' }}>{mp.perfumes?.description}</p>
+                
                 {mp.perfumes?.notes && (
                   <div style={{ fontSize: '0.75rem', color: '#38bdf8', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                     <Info size={14} /> {mp.perfumes?.notes}
                   </div>
                 )}
+                
                 <button 
                   onClick={() => removeFromMyPerfumes(mp.id)}
                   style={{ 
@@ -123,7 +137,7 @@ export default function Collection() {
         <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
           <input 
             type="text" 
-            placeholder="ブランド名、香水名、香りの特徴で検索..." 
+            placeholder="ブランド名、香水名（日本語・英語どちらでもOK）で検索..." 
             className="input-field"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -136,9 +150,16 @@ export default function Collection() {
             return (
               <div key={perfume.id} style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.2rem', textTransform: 'uppercase' }}>{perfume.brand}</div>
-                  <div style={{ fontWeight: '700', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{perfume.name}</div>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', lineHeight: '1.4', marginBottom: '1rem' }}>{perfume.description}</p>
+                  <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: '600', marginBottom: '0.2rem' }}>
+                    {perfume.brand_jp || perfume.brand}
+                  </div>
+                  <div style={{ fontWeight: '800', fontSize: '1.1rem', color: '#fff' }}>
+                    {perfume.name_jp || perfume.name}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748b', textTransform: 'uppercase', marginBottom: '0.8rem' }}>
+                    {perfume.name}
+                  </div>
+                  <p style={{ fontSize: '0.85rem', color: '#94a3b8', lineHeight: '1.4', marginBottom: '1rem' }}>{perfume.description}</p>
                 </div>
                 <button 
                   onClick={() => !isOwned && addToMyPerfumes(perfume.id)}
@@ -148,7 +169,7 @@ export default function Collection() {
                     color: isOwned ? '#4ade80' : '#38bdf8',
                     cursor: isOwned ? 'default' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                    fontWeight: '600', transition: 'all 0.2s'
+                    fontWeight: '600', transition: 'all 0.2s', fontSize: '0.9rem'
                   }}
                 >
                   {isOwned ? <><Check size={16}/> 登録済み</> : <><Plus size={16}/> 追加</>}
